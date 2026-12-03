@@ -68,22 +68,23 @@
     100%{transform:translate3d(6vw,108vh,0) rotate(320deg)}
   }
 
-  /* ---------- Cover — temple doors only (Chakritha style) ----------
-     The opening is the doors and nothing else, as the family
-     asked: cream-and-gold temple doors in soft daylight fill
-     the whole screen — jasmine and marigold garlands, a
-     mango-leaf thoranam, hanging brass bells and the golden
-     sun medallion on the centre seam — the Chakritha-style
-     doors the family pointed to. Lord Vinayaka (Ganesha)
-     blesses the doors from a small golden medallion at the
-     top. The names, date and Swagatham button rest on a soft
-     cream glow laid over the doors' own pale panels, so every
-     word reads cleanly while the doors stay fully visible
-     around it. Tapping Swagatham swings the two door halves
-     apart to reveal the invitation and starts the song. */
+  /* ---------- Cover — Chakritha-style temple doors ----------
+     Like Chakritha's opening: bright cream-and-gold temple
+     doors fill the whole screen in soft daylight — garlands,
+     thoranam, brass bells and the sun medallion all crisp and
+     light, never darkened or washed out. Centred on the doors
+     sits one clean ivory invitation panel with a temple-arch
+     top and a fine double gold border, in the manner of a
+     printed traditional card laid over the doorway. Lord
+     Vinayaka blesses from a gold medallion at the panel's
+     crown, and the names, date, venue and Swagatham button
+     rest on the panel's calm cream ground, so every word
+     reads clearly at a glance while the doors frame the card
+     on all four sides. Tapping Swagatham swings the two door
+     halves apart to reveal the invitation and starts the song. */
   #cover{
     position:fixed;inset:0;z-index:100;overflow:hidden;
-    background:var(--maroon-dark);
+    background:#f3e3c2;
   }
   #cover.open{pointer-events:none}
   /* Each half carries the full doors photograph, clipped to
@@ -95,71 +96,86 @@
   }
   .door.left{left:0;box-shadow:inset -22px 0 34px rgba(67,6,15,.38)}
   .door.right{right:0;box-shadow:inset 22px 0 34px rgba(67,6,15,.38)}
-  .door img{width:200%;max-width:none;height:100%;object-fit:cover}
+  .door img{width:200%;max-width:none;height:100%;object-fit:cover;filter:brightness(1.09) saturate(1.06) contrast(.99)}
   .door.right img{margin-left:-100%}
   #cover.open .door.left{transform:translateX(-105%)}
   #cover.open .door.right{transform:translateX(105%)}
-  /* soft cream glow behind the words, feathered at the edges
-     so the doors show through all around it */
+  /* only the gentlest light at the very edges, so the doors
+     stay bright and the centred card does the reading work */
   .cover-scrim{
     position:absolute;inset:0;z-index:2;pointer-events:none;
     background:
-      linear-gradient(180deg, rgba(255,250,238,.5), transparent 26%),
-      radial-gradient(ellipse 88% 52% at 50% 57%, rgba(255,250,238,.92) 0%, rgba(255,250,238,.72) 52%, rgba(255,250,238,0) 78%);
+      linear-gradient(180deg, rgba(255,250,238,.22), transparent 18%, transparent 84%, rgba(92,15,29,.14)),
+      radial-gradient(ellipse 120% 90% at 50% 50%, transparent 62%, rgba(92,15,29,.16) 100%);
     transition:opacity .5s ease;
   }
   #cover.open .cover-scrim{opacity:0}
   .cover-overlay{
     position:relative;z-index:3;height:100%;
-    display:flex;flex-direction:column;align-items:center;text-align:center;
-    padding:calc(24px + env(safe-area-inset-top)) 26px calc(20px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
     transition:opacity .5s ease;
   }
   #cover.open .cover-overlay{opacity:0}
+  /* The centred invitation panel — clean ivory ground, temple-
+     arch crown, double gold border. Everything a guest must
+     read lives on this calm surface, never over the bells. */
+  .cover-card{
+    width:min(88vw,400px);max-height:100%;overflow-y:auto;scrollbar-width:none;
+    background:linear-gradient(180deg,#fffef9 0%,#fffaf0 55%,#fdf1d7 100%);
+    border:1.5px solid var(--gold);
+    border-radius:190px 190px 20px 20px;
+    box-shadow:0 24px 60px rgba(67,6,15,.38), 0 4px 18px rgba(67,6,15,.22), inset 0 0 0 5px #fffdf6, inset 0 0 0 6.5px rgba(193,154,61,.65);
+    padding:30px 26px 24px;
+    text-align:center;
+  }
+  .cover-card::-webkit-scrollbar{display:none}
+  @media(max-height:660px){.cover-card{padding:22px 22px 18px;border-radius:150px 150px 18px 18px}}
   .c-top,.c-mid{width:100%}
-  .cover-overlay .c-mantra,.cover-overlay .c-mantra-sub{text-shadow:0 1px 10px rgba(255,250,238,.95), 0 0 22px rgba(255,250,238,.8)}
-  .cover-overlay .c-names,.cover-overlay .c-date,.cover-overlay .c-venue,.cover-overlay .c-weddingof{text-shadow:0 1px 8px rgba(255,250,238,.85)}
   .c-spacer{flex:1 1 auto;min-height:8px}
   .c-deity{
-    width:96px;height:96px;margin:0 auto;border-radius:50%;padding:4px;
+    width:88px;height:88px;margin:2px auto 0;border-radius:50%;padding:4px;
     background:linear-gradient(180deg,var(--gold-bright),var(--gold) 55%,var(--gold-deep));
-    box-shadow:0 10px 26px rgba(122,30,43,.28), 0 0 30px rgba(227,200,120,.5);
+    box-shadow:0 8px 22px rgba(122,30,43,.22), 0 0 26px rgba(227,200,120,.45);
   }
   .c-deity .inner{border-radius:50%;overflow:hidden;border:2.5px solid #fff6da;height:100%}
   .c-deity img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-  @media(min-height:740px){.c-deity{width:110px;height:110px}}
-  @media(max-height:660px){.c-deity{width:76px;height:76px}}
+  @media(min-height:740px){.c-deity{width:100px;height:100px}}
+  @media(max-height:660px){.c-deity{width:70px;height:70px}}
   .cover-overlay .c-mantra{
-    color:var(--maroon);font-size:clamp(16px,4.4vw,20px);margin:10px 0 0;letter-spacing:.04em;font-weight:600;
+    color:var(--maroon);font-size:clamp(16px,4.4vw,19px);margin:9px 0 0;letter-spacing:.04em;font-weight:600;
   }
   .cover-overlay .c-mantra-sub{
-    color:var(--gold-deep);font-size:12px;letter-spacing:.3em;text-transform:uppercase;font-weight:700;
-    margin:4px 0 0;
+    color:var(--gold-deep);font-size:11.5px;letter-spacing:.3em;text-transform:uppercase;font-weight:700;
+    margin:3px 0 0;
+  }
+  .cover-overlay .c-flourish{
+    color:var(--gold);font-size:12px;letter-spacing:.4em;margin:13px 0 0;line-height:1;
   }
   .cover-overlay .c-weddingof{
-    color:var(--rose);font-size:13px;letter-spacing:.34em;text-transform:uppercase;font-weight:700;
-    margin:20px 0 0;
+    color:var(--rose);font-size:12.5px;letter-spacing:.34em;text-transform:uppercase;font-weight:700;
+    margin:9px 0 0;
   }
   .cover-overlay .c-names{
     font-family:"Great Vibes",cursive;font-weight:400;color:var(--maroon);
-    font-size:clamp(47px,12.5vw,68px);line-height:1.12;margin:4px 0 0;
+    font-size:clamp(44px,11.5vw,60px);line-height:1.14;margin:4px 0 0;
   }
   .cover-overlay .c-names .amp{
     display:block;color:var(--gold-deep);font-size:.52em;line-height:1.1;margin:1px 0;
   }
   .cover-overlay .c-date{
-    color:var(--maroon);font-size:clamp(13px,3.8vw,16px);letter-spacing:.26em;text-transform:uppercase;
-    margin:16px 0 0;font-weight:700;
+    color:var(--maroon-deep);font-size:clamp(13.5px,3.9vw,15.5px);letter-spacing:.2em;text-transform:uppercase;
+    margin:14px 0 0;font-weight:700;line-height:1.65;
   }
   .cover-overlay .c-venue{
-    color:var(--ink-soft);font-size:clamp(12.5px,3.6vw,15px);letter-spacing:.26em;text-transform:uppercase;
-    margin:6px 0 0;font-weight:600;
+    color:#6d4a35;font-size:clamp(12.5px,3.6vw,14.5px);letter-spacing:.24em;text-transform:uppercase;
+    margin:5px 0 0;font-weight:700;
   }
   /* deep-maroon pill with a thin gold inner line, in the
      manner of the reference card's "Open Invitation" button */
   #seal{
-    margin:24px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:10px;
-    min-width:min(76vw,290px);padding:14px 32px;border-radius:999px;cursor:pointer;
+    margin:20px auto 0;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-width:min(68vw,272px);padding:14px 28px;border-radius:999px;cursor:pointer;
     border:1.5px solid var(--gold);
     background:linear-gradient(180deg,#82222f,var(--maroon-deep) 70%);
     color:#f7e7bd;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:700;letter-spacing:.14em;
@@ -169,14 +185,12 @@
   #seal:active{transform:scale(.97)}
   .c-open-hint{
     color:var(--maroon);font-size:16.5px;font-weight:600;line-height:1.4;
-    margin:14px auto 0;max-width:300px;
-    text-shadow:0 1px 8px rgba(255,250,238,.9);
+    margin:13px auto 0;max-width:290px;
   }
   .c-open-hint b{color:var(--maroon-deep)}
   .c-auto-note{
     color:var(--ink-soft);font-size:14.5px;font-style:italic;line-height:1.4;
-    margin:6px auto 0;min-height:1.4em;
-    text-shadow:0 1px 8px rgba(255,250,238,.9);
+    margin:5px auto 0;min-height:1.4em;
   }
   @keyframes sealGlow{
     0%,100%{box-shadow:inset 0 0 0 3px var(--maroon-deep), inset 0 0 0 4.5px rgba(227,200,120,.8), 0 12px 30px rgba(92,15,29,.32), 0 0 0 0 rgba(193,154,61,.35)}
@@ -535,6 +549,7 @@
   <div class="door right" aria-hidden="true"><img data-copy-key="4a0915db68d52a0b" src="data:," alt="" /></div>
   <div class="cover-scrim" aria-hidden="true"></div>
   <div class="cover-overlay">
+    <div class="cover-card">
     <div class="c-top">
       <div class="c-deity">
         <div class="inner">
@@ -545,6 +560,7 @@
       <p class="c-mantra-sub">Sri Ganeshaya Namah</p>
     </div>
     <div class="c-mid">
+      <p class="c-flourish" aria-hidden="true">─ ❁ ─</p>
       <p class="c-weddingof">The Wedding Of</p>
       <p class="c-names">Dr. Koushik <span class="amp">&amp;</span> Sushma</p>
       <p class="c-date">Sunday · December 13, 2026 · 10:35 AM</p>
@@ -557,7 +573,7 @@
         <button class="wa-open" id="waOpen" type="button">Open in my browser for music &#9836;</button>
       </div>
     </div>
-    <div class="c-spacer" aria-hidden="true"></div>
+    </div>
   </div>
 </div>
 
