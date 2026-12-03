@@ -353,10 +353,10 @@
      call as "autoplay", so the invitation opened in silence.
      The player now lives in a dock that sits IN the viewport
      (bottom of the screen). It stays fully transparent and
-     untappable while the music starts normally, so no player
-     shows in a regular browser; the moment playback is
-     detected as blocked — or the page is opened inside an
-     in-app browser — the dock fades in and the guest can tap
+     untappable by default — no player card ever pops up on
+     its own. It fades in only when the guest taps the small
+     music button and the scripted start is still blocked
+     (the in-app-browser case); then the guest can tap
      Spotify's own play button, a direct tap no browser can
      block as autoplay. */
   .player-dock{
@@ -548,7 +548,8 @@
 
 <!-- Background wedding song — "Madhumitha's Love Theme" (Jeans BGM,
      A.R. Rahman) via Spotify's official embed, in the in-viewport
-     dock below (transparent unless playback is blocked, e.g. in
+     dock below (kept transparent; it only appears if the guest
+     taps the music button and the start is blocked, e.g. in
      WhatsApp's viewer). The script at the bottom
      starts it on the Swagatham tap that opens the invitation, and
      replays it each time the 1-minute theme ends. -->
@@ -814,8 +815,9 @@
   var btn = document.getElementById("musicBtn");
   /* In-app browsers (WhatsApp, Instagram, Facebook…) are the
      ones that mute/block embedded music — detect them so the
-     page can warn on the cover and surface the tappable
-     player dock instead of failing silently. */
+     page can warn on the cover, and so a guest who taps the
+     music button there can be offered the tappable player
+     dock instead of failing silently. */
   var ua = navigator.userAgent || "";
   var inAppBrowser = /WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|Twitter/i.test(ua);
   var isAndroid = /Android/i.test(ua);
@@ -1121,14 +1123,21 @@
           who don't know the word.
        2. Doing nothing — after 6 seconds the doors open on
           their own (the countdown under the button shows it
-          coming). The countdown pauses while the WhatsApp
-          "open in browser" gate is up or the tab is hidden,
-          so guests always get their full 6 seconds of doors.
+          coming). The countdown keeps running even while the
+          WhatsApp "open in browser" gate is up: when it fires,
+          the gate is dismissed and the doors open, so guests
+          inside WhatsApp or another in-app viewer are never
+          left stuck behind the gate. It only pauses while
+          the tab itself is hidden.
      Music: a tap-started opening plays the song as before.
      An automatic opening has no tap, so phones may block the
-     song's start — the existing safety nets cover that: the
-     player dock appears sooner, and the guest's very next
-     touch anywhere retries the start (gestureAudio above). */
+     song's start — the guest's very next touch anywhere
+     retries the start (gestureAudio above), and the small
+     music button is always there. The big Spotify player
+     card does NOT pop up on its own any more: it appears
+     only when the guest taps the music button and the
+     scripted start is still blocked, i.e. only when the
+     guest has explicitly asked for the music. */
   var cover = document.getElementById("cover");
   var coverOpened = false;
   var autoTimer = null;
@@ -1138,42 +1147,35 @@
     if(autoTimer){ clearInterval(autoTimer); autoTimer = null; }
     var autoNote = document.getElementById("autoOpenNote");
     if(autoNote && isAuto) autoNote.textContent = "Opening your invitation…";
+    /* If the browser gate is still up (guest never chose),
+       opening the invitation dismisses it — nobody stays
+       trapped behind the gate. */
+    var gateEl = document.getElementById("browserGate");
+    if(gateEl) gateEl.classList.remove("show");
     cover.classList.add("open");
     document.body.classList.remove("locked");
     btn.classList.add("show");
-    startMusic(); // on a tap this is a real gesture, so phones allow it; on auto-open it may be blocked — see the rescue below
-    /* Blocked-start rescue: if the song still isn't audible
-       shortly after opening — the WhatsApp-viewer case, where
-       the embed loads late and the start loses its tap, and
-       the auto-open case, which has no tap at all — show
-       the in-viewport player dock so the guest's own tap on
-       Spotify's play button starts it. In-app browsers and
-       auto-open get the dock sooner, since their block is
-       near-certain. */
-    setTimeout(function(){
-      if(musicWanted && !musicOn) showDock();
-    }, (isAuto || inAppBrowser) ? 1400 : 3000);
+    startMusic(); // on a tap this is a real gesture, so phones allow it; on auto-open it may be blocked — the next touch retries it, and the music button is always available
     setTimeout(function(){ cover.style.display="none"; }, 1950); // after the doors have swung fully open
     window.scrollTo(0,0);
   }
   document.getElementById("seal").addEventListener("click", function(){
     openInvitation(false);
   });
-  /* Auto-open countdown — 6 seconds of doors, then open. */
+  /* Auto-open countdown — 6 seconds of doors, then open.
+     Runs even while the browser gate is visible (opening
+     dismisses the gate); pauses only while the tab is
+     hidden, so a backgrounded tab doesn't open unseen. */
   (function(){
     var remainingMs = 6000;
     var lastTick = Date.now();
     var countEl = document.getElementById("autoCount");
-    function gateIsVisible(){
-      var g = document.getElementById("browserGate");
-      return !!(g && g.classList.contains("show"));
-    }
     autoTimer = setInterval(function(){
       if(coverOpened){ clearInterval(autoTimer); autoTimer = null; return; }
       var now = Date.now();
       var elapsed = now - lastTick;
       lastTick = now;
-      if(gateIsVisible() || document.hidden) return; // paused — don't burn the guest's seconds
+      if(document.hidden) return; // paused — don't burn the guest's seconds
       remainingMs -= elapsed;
       if(countEl) countEl.textContent = Math.max(0, Math.ceil(remainingMs / 1000));
       if(remainingMs <= 0){
