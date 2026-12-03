@@ -441,6 +441,33 @@
     text-decoration:underline;text-underline-offset:3px;padding:8px 6px;position:relative;z-index:2;
   }
 
+  /* ---------- Scroll-down hint ----------
+     Shown once the doors have opened, fixed near the bottom
+     of the first screen so guests — especially elderly guests
+     who may not realise there is more below — see clearly
+     that the invitation continues. Large high-contrast text
+     with a gently bouncing arrow; fades away for good as
+     soon as the guest starts scrolling. */
+  #scrollHint{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    padding:10px 26px 9px;border-radius:999px;pointer-events:none;text-align:center;
+    background:linear-gradient(180deg,#932c40,var(--maroon-deep) 78%);
+    border:1.5px solid var(--gold-bright);
+    color:#fff8ea;
+    box-shadow:0 12px 30px rgba(67,6,15,.42), inset 0 0 0 2px rgba(92,15,29,.6), inset 0 0 0 3px rgba(227,200,120,.45);
+    opacity:0;visibility:hidden;transform:translateX(-50%) translateY(14px);
+    transition:opacity .55s ease,transform .55s ease,visibility .55s ease;
+  }
+  #scrollHint.show{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+  #scrollHint.gone{opacity:0;visibility:hidden;transform:translateX(-50%) translateY(10px)}
+  #scrollHint .scroll-text{
+    font-size:21px;font-weight:700;letter-spacing:.05em;line-height:1.1;white-space:nowrap;
+  }
+  #scrollHint .scroll-arrow{display:block;line-height:0;margin-top:3px;animation:scrollBounce 1.6s ease-in-out infinite}
+  #scrollHint .scroll-arrow svg{display:block}
+  @keyframes scrollBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+
   /* ---------- Music button ---------- */
   #musicBtn{
     position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;
@@ -466,6 +493,7 @@
     .door,.cover-overlay,.cover-scrim{transition:none}
     #seal{animation:none}
     #musicBtn.playing .bars i{animation:none}
+    #scrollHint .scroll-arrow{animation:none}
   }
 </style>
 </head>
@@ -696,6 +724,11 @@
   <p class="f-line">13 · 12 · 2026 — Kings Palace, Narayankhed</p>
   <p class="f-note">With love and gratitude,<br />the Ganji &amp; Mettu families</p>
 </footer>
+
+<div id="scrollHint" aria-hidden="true">
+  <span class="scroll-text">Scroll down</span>
+  <span class="scroll-arrow" aria-hidden="true"><svg width="24" height="14" viewBox="0 0 24 14" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3 L12 11 L21 3" stroke="#e3c878" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+</div>
 
 <button id="musicBtn" type="button" aria-label="Play the wedding song" aria-pressed="false">
   <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -1118,6 +1151,28 @@
   var cover = document.getElementById("cover");
   var coverOpened = false;
   var autoTimer = null;
+  /* ---------- Scroll-down hint ----------
+     Appears just after the doors finish opening, while the
+     guest is still at the very top. The first real scroll
+     (past a small threshold) fades it out permanently, so
+     it never nags guests who are already reading. */
+  var scrollHint = document.getElementById("scrollHint");
+  var scrollHintDone = false;
+  function hideScrollHint(){
+    if(!scrollHint || scrollHintDone) return;
+    scrollHintDone = true;
+    scrollHint.classList.remove("show");
+    scrollHint.classList.add("gone");
+  }
+  function showScrollHint(){
+    if(!scrollHint || scrollHintDone) return;
+    if(window.scrollY > 40) { scrollHintDone = true; return; }
+    scrollHint.classList.remove("gone");
+    scrollHint.classList.add("show");
+  }
+  window.addEventListener("scroll", function(){
+    if(window.scrollY > 40) hideScrollHint();
+  }, { passive:true });
   function openInvitation(isAuto){
     if(coverOpened) return;
     coverOpened = true;
@@ -1135,6 +1190,9 @@
     startMusic(); // on a tap this is a real gesture, so phones allow it; on auto-open it may be blocked — the next touch retries it, and the music button is always available
     setTimeout(function(){ cover.style.display="none"; }, 1950); // after the doors have swung fully open
     window.scrollTo(0,0);
+    /* Show the scroll hint once the doors have swung open
+       and the first screen is fully visible. */
+    setTimeout(showScrollHint, reduced ? 400 : 1850);
   }
   document.getElementById("seal").addEventListener("click", function(){
     openInvitation(false);
