@@ -345,34 +345,21 @@
      started by the Swagatham tap that opens the invitation and
      looped by the script below. It plays through Spotify's
      official embed.
-     IMPORTANT — why WhatsApp guests heard no sound: the player
-     used to be parked far off-screen (left:-9999px, opacity:0).
-     Normal browsers still played it, but WhatsApp's built-in
-     browser (and Instagram/Facebook's) suspends hidden
-     off-screen players and blocks the script's delayed play()
-     call as "autoplay", so the invitation opened in silence.
-     The player now lives in a dock that sits IN the viewport
-     (bottom of the screen). It stays fully transparent and
-     untappable by default — no player card ever pops up on
-     its own. It fades in only when the guest taps the small
-     music button and the scripted start is still blocked
-     (the in-app-browser case); then the guest can tap
-     Spotify's own play button, a direct tap no browser can
-     block as autoplay. */
+     The player is PERMANENTLY hidden: it sits in the viewport
+     (so browsers keep it alive) but is fully transparent and
+     untappable at all times, and no code path ever reveals it.
+     There is no Spotify card, pop-up or rescue panel — the
+     only visible music control is the small round music
+     button. The song starts on the Swagatham tap, or, after
+     an automatic opening, on the guest's first touch anywhere
+     (phones block sound until a real touch). */
   .player-dock{
-    position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:59;
-    width:min(92vw,352px);transform:translate(-50%,16px);
-    background:var(--paper);border:1px solid #efdcb6;border-radius:16px;
-    box-shadow:0 18px 44px rgba(67,6,15,.34);padding:12px 12px 10px;
-    opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;
+    position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:1;
+    width:300px;height:80px;transform:translateX(-50%);
+    opacity:0;pointer-events:none;overflow:hidden;
   }
-  .player-dock.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-  .player-dock .dock-head{margin:0 2px 8px}
-  .player-dock .dock-label{
-    margin:0;font-size:16.5px;line-height:1.35;color:var(--maroon);font-weight:700;
-  }
-  .player-dock .dock-label span{display:block;font-size:14.5px;font-weight:400;font-style:italic;color:var(--ink-soft)}
-  .player-dock #spotifyPlayer{min-height:80px;border-radius:10px;overflow:hidden;background:#f6e3ba}
+  .player-dock.show{opacity:0;pointer-events:none}
+  .player-dock #spotifyPlayer{width:300px;height:80px;overflow:hidden}
   .player-dock #spotifyPlayer iframe{display:block;border:0;width:100%}
 
   /* Notice shown only inside in-app browsers (WhatsApp etc.) */
@@ -547,16 +534,14 @@
 </div>
 
 <!-- Background wedding song — "Madhumitha's Love Theme" (Jeans BGM,
-     A.R. Rahman) via Spotify's official embed, in the in-viewport
-     dock below (kept transparent; it only appears if the guest
-     taps the music button and the start is blocked, e.g. in
-     WhatsApp's viewer). The script at the bottom
-     starts it on the Swagatham tap that opens the invitation, and
-     replays it each time the 1-minute theme ends. -->
-<div class="player-dock" id="playerDock" role="region" aria-label="Wedding song player">
-  <div class="dock-head">
-    <p class="dock-label">Tap &#9654; for the wedding song <span id="dockSub">&ldquo;Madhumitha&rsquo;s Love Theme&rdquo;</span></p>
-  </div>
+     A.R. Rahman) via Spotify's official embed. The player below
+     is permanently hidden and is never shown as a card or
+     pop-up: the script starts it on the Swagatham tap that
+     opens the invitation (or on the first touch after an
+     automatic opening), replays it each time the 1-minute
+     theme ends, and the small round music button is the only
+     visible control. -->
+<div class="player-dock" id="playerDock" aria-hidden="true">
   <div id="spotifyPlayer"></div>
 </div>
 
@@ -772,11 +757,12 @@
      Wedding song — "Madhumitha's Love Theme" from the Jeans
      background score (A.R. Rahman), the track the family chose.
      It plays through Spotify's official embed, which lives in
-     an in-viewport dock kept transparent while the music
-     starts normally: no Spotify player, artwork or branding
-     appears on the invitation unless playback was blocked
-     (WhatsApp's viewer does this) — then the dock fades in
-     so the guest can tap play directly. The cover card shows
+     a permanently hidden in-viewport holder: no Spotify
+     player, artwork, branding or card ever appears on the
+     invitation — not on auto-open, not on a music-button
+     tap, and not as a rescue pop-up when a start is blocked.
+     A blocked start is simply retried on the guest's next
+     touch (gestureAudio below). The cover card shows
      only the names, date and Swagatham button.
      (The instrumental file used before this was the other
      couple's track and has been removed at the family's
@@ -815,25 +801,17 @@
   var btn = document.getElementById("musicBtn");
   /* In-app browsers (WhatsApp, Instagram, Facebook…) are the
      ones that mute/block embedded music — detect them so the
-     page can warn on the cover, and so a guest who taps the
-     music button there can be offered the tappable player
-     dock instead of failing silently. */
+     page can warn on the cover and route directions taps
+     correctly. */
   var ua = navigator.userAgent || "";
   var inAppBrowser = /WhatsApp|Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|Twitter/i.test(ua);
   var isAndroid = /Android/i.test(ua);
   var isIOS = /iPhone|iPad|iPod/i.test(ua);
   var dock = document.getElementById("playerDock");
-  var dockSub = document.getElementById("dockSub");
-  function showDock(){
-    if(!dock) return;
-    /* Honest wording: only blame the app when the page really
-       is inside one; in a regular browser the start may just
-       still be loading, so the label stays neutral. */
-    if(dockSub) dockSub.textContent = inAppBrowser
-      ? "“Madhumitha's Love Theme” — your app blocked the automatic start, this tap restores the music."
-      : "“Madhumitha's Love Theme” — tap play to start the song.";
-    dock.classList.add("show");
-  }
+  /* The Spotify player is never shown — there is deliberately
+     no show function. hideDock only ever strips a stray
+     "show" class so the big Spotify card cannot appear on
+     auto-open, on a music-button tap, or as a rescue pop-up. */
   function hideDock(){
     if(dock) dock.classList.remove("show");
   }
@@ -1046,10 +1024,11 @@
     e.stopPropagation();
     if(musicOn){ musicWanted = false; stopMusic(); hideDock(); }
     else{
+      /* This tap is itself a genuine gesture, so startMusic()
+         runs inside it. If a phone still blocks that start,
+         the next touch retries it via gestureAudio — the
+         Spotify card is never surfaced as a fallback. */
       startMusic();
-      /* If the API start is blocked (in-app browser), the
-         tappable player is the fallback — surface it. */
-      setTimeout(function(){ if(musicWanted && !musicOn) showDock(); }, 1200);
     }
   });
   /* Safety net: if the song was requested (Swagatham tapped)
@@ -1133,11 +1112,9 @@
      An automatic opening has no tap, so phones may block the
      song's start — the guest's very next touch anywhere
      retries the start (gestureAudio above), and the small
-     music button is always there. The big Spotify player
-     card does NOT pop up on its own any more: it appears
-     only when the guest taps the music button and the
-     scripted start is still blocked, i.e. only when the
-     guest has explicitly asked for the music. */
+     round music button is always there. The big Spotify
+     player card never appears at all — not on auto-open,
+     not on a music-button tap, not as a rescue pop-up. */
   var cover = document.getElementById("cover");
   var coverOpened = false;
   var autoTimer = null;
